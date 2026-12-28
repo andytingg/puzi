@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>大蓬小蓬記帳</title>
 <style>
-:root{--bg:#eff2f3;--card:#fff;--ink:#19252d;--mute:#64737e;--line:#d6dee2;--big:#dfa232;--small:#9f65b8;--bigt:#81560e;--smallt:#85499d;--bigon:#271b04;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#ebb34c;--small:#cc9de1;--bigt:#efc16c;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#ebb34c;--small:#cc9de1;--bigt:#efc16c;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}
+:root{--bg:#eff2f3;--card:#fff;--ink:#19252d;--mute:#64737e;--line:#d6dee2;--big:#ce9d43;--small:#9f65b8;--bigt:#76531a;--smallt:#85499d;--bigon:#271b04;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#dbae5c;--small:#cc9de1;--bigt:#e2bd79;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#dbae5c;--small:#cc9de1;--bigt:#e2bd79;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC",sans-serif}
 main{max-width:460px;margin:auto;padding:12px 16px 90px}
@@ -50,6 +50,14 @@ section.recent{background:var(--bg);border:1px solid var(--line);border-radius:0
 .month{display:flex;justify-content:space-between;gap:10px}.month>.info{flex:1;min-width:0}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .go.mini{width:auto;margin:0;padding:6px 10px;font-size:13px}
+.when #cat{flex:0 0 34%}
+main{display:flex;flex-direction:column;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+main>*{flex-shrink:0}main.center #entry{margin-top:auto}main.center #list{margin-bottom:auto}
+#save{letter-spacing:.45em;text-indent:.45em}#dolphin{display:inline-block;letter-spacing:0}
+.fly{position:fixed;left:0;top:0;z-index:20;font-size:30px;line-height:1;pointer-events:none}
+#sug{display:flex;gap:8px;flex-wrap:wrap}#sug button{padding:6px 12px}
+.side .icon,.go.mini{width:50px;height:50px;padding:0;margin:0}
+.go.mini{white-space:pre-line;line-height:1.25;font-size:13px}
 </style>
 </head>
 <body>
@@ -61,9 +69,9 @@ section.recent{background:var(--bg);border:1px solid var(--line);border-radius:0
 <div id="entry">
 <input id="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="金額">
 <div class="row pay"><button data-p="big">大蓬付</button><button data-p="small">小蓬付</button></div>
-<select id="cat" aria-label="類別"></select>
-<div class="row"><input id="date" type="date" aria-label="日期"></div>
-<div class="row"><input id="note" placeholder="備註（可不填）"></div>
+<div class="row when"><select id="cat" aria-label="類別"></select><input id="date" type="date" aria-label="日期"></div>
+<div class="row"><input id="note" placeholder="備註" autocomplete="off"></div>
+<div id="sug"></div>
 <button id="save" disabled>連線中…</button>
 </div>
 <div id="list" hidden></div>
@@ -93,25 +101,52 @@ function paint(){
  all('.pay button').forEach(b=>b.classList.toggle('on',b.dataset.p===payer));
  if(![...$('#cat').options].some(o=>o.value===cat))$('#cat').append(el('option',cat));
  $('#cat').value=cat;
- if(db)$('#save').textContent='記下這筆';
+ if(db&&!$('#dolphin')){const f=el('span','🐬');f.id='dolphin';$('#save').textContent='記帳  ';$('#save').append(f)}
 }
 CATS.forEach(c=>$('#cat').append(el('option',c)));
 $('#cat').onchange=()=>{cat=$('#cat').value};
 all('.pay button').forEach(b=>b.onclick=()=>{payer=b.dataset.p;try{localStorage.setItem('payer',payer)}catch(e){}paint()});
-function reset(){cat=CATS[0];$('#amt').value='';$('#note').value='';$('#date').value=today();paint()}
+function reset(){cat=CATS[0];$('#amt').value='';$('#note').value='';$('#sug').textContent='';$('#date').value=today();paint()}
 function write(patch){
  $('#msg').textContent=online?'同步中…':'目前離線，連上網路前請不要關閉頁面';
  return db.ref('expenses').update(patch).then(()=>{$('#msg').textContent='已同步'},e=>{$('#msg').textContent='沒有存成功，請確認網路與資料庫規則';throw e});
 }
+function jump(){
+ const from=$('#dolphin'),to=$('nav [data-t=open]');if(!from)return;
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),R=(min,max)=>min+Math.random()*(max-min);
+ const x0=a.left,y0=a.top,x2=b.left+b.width/2-15,y2=b.top+b.height/2-15;
+ const x1=R(0,innerWidth-30),y1=Math.max(0,y2-R(20,260)),spin=Math.random()<.25?(Math.random()<.5?360:-360):0;
+ let last=null;
+ const frames=Array.from({length:31},(_,i)=>{
+  const t=i/30,u=1-t,x=u*u*x0+2*u*t*x1+t*t*x2,y=u*u*y0+2*u*t*y1+t*t*y2;
+  const dx=u*(x1-x0)+t*(x2-x1),dy=u*(y1-y0)+t*(y2-y1);
+  let deg=Math.atan2(dy,dx)*180/Math.PI,flip=dx>0;if(!flip)deg-=180;
+  if(last!==null){while(deg-last>180)deg-=360;while(deg-last<-180)deg+=360}last=deg;
+  const size=(1+.5*Math.sin(Math.PI*t))*(t>.85?(1-t)/.15:1);
+  return {transform:`translate(${x}px,${y}px) rotate(${deg+spin*t}deg) scale(${flip?-size:size},${size})`};
+ });
+ const f=el('span','🐬','fly');document.body.append(f);from.style.visibility='hidden';
+ f.animate(frames,{duration:R(750,1100),easing:'cubic-bezier(.35,.1,.65,.9)',fill:'forwards'}).onfinish=()=>{
+  f.remove();from.style.visibility='';to.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],250);
+ };
+}
+function suggest(){
+ const q=$('#note').value.trim(),box=$('#sug'),count={};box.textContent='';if(!q)return;
+ items.forEach(x=>{if(x.note&&x.note!==q&&x.note.includes(q))count[x.note]=(count[x.note]||0)+1});
+ Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,3).forEach(n=>{
+  const b=el('button',n);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{$('#note').value=n;box.textContent=''};box.append(b);
+ });
+}
+$('#note').oninput=suggest;
 $('#save').onclick=()=>{
  const amt=Math.round(parseFloat($('#amt').value)*100)/100,date=$('#date').value||today();
  if(!(amt>0)){$('#msg').textContent='請先輸入金額';$('#amt').focus();return}
  const id=db.ref('expenses').push().key;
  const rec={date,payer,cat,amt,note:$('#note').value.trim(),s:0};
- reset();write({[id]:rec}).catch(()=>{});
+ jump();reset();write({[id]:rec}).catch(()=>{});
 };
-function twice(btn,key,fn){
- if(confirmKey===key)btn.textContent='再按一次確認';
+function twice(btn,key,fn,ask='再按一次'){
+ if(confirmKey===key)btn.textContent=ask;
  btn.onclick=()=>{if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
 }
 function openEdit(x){
@@ -140,7 +175,7 @@ function row(x,done){
  return r;
 }
 function render(){
- $('#entry').hidden=tab!=='entry';const L=$('#list'),D=$('#dbody'),top=D.scrollTop;L.hidden=false;L.textContent='';D.textContent='';
+ $('#entry').hidden=tab!=='entry';$('main').classList.toggle('center',tab==='entry');const L=$('#list'),D=$('#dbody'),top=D.scrollTop;L.hidden=false;L.textContent='';D.textContent='';
  const done=tab==='done';
  const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  if(tab==='entry'){
@@ -163,8 +198,8 @@ function render(){
   info.append(el('h2',m),el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
    el('span',`總支出 ${money(sum.big+sum.small)}`,'mute'),
    el('span',`大蓬付 ${money(sum.big)}，小蓬付 ${money(sum.small)}`,'mute'));
-  const b=el('button',done?'改回未結清':'結清','go mini');
-  twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})});
+  const b=el('button',done?'改未\n結清':'本月\n結清','go mini');
+  twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})},'再按\n一次');
   side.append(icon,b);sec.append(info,side);L.append(sec);
   if(openKey===m){$('#dtitle').textContent=m+' 明細';list.forEach(x=>D.append(row(x,done)));D.scrollTop=top}
  }
