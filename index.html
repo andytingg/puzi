@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>大蓬小蓬記帳</title>
 <style>
-:root{--bg:#eef2f4;--card:#fff;--ink:#17252f;--mute:#617481;--line:#d5dee3;--big:#1f6f8b;--small:#b4497a;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#6cc3de;--small:#ee8fb8;--on:#10191f;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#6cc3de;--small:#ee8fb8;--on:#10191f;color-scheme:dark}
+:root{--bg:#eef2f4;--card:#fff;--ink:#17252f;--mute:#617481;--line:#d5dee3;--big:#f5a81c;--small:#a35bc2;--bigt:#8f5a00;--smallt:#8a3ea8;--bigon:#2b1c00;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#ffb938;--small:#cf94ea;--bigt:#ffc65c;--smallt:#d7a5ee;--bigon:#2b1c00;--smallon:#24102d;--on:#10191f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#ffb938;--small:#cf94ea;--bigt:#ffc65c;--smallt:#d7a5ee;--bigon:#2b1c00;--smallon:#24102d;--on:#10191f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC",sans-serif}
 main{max-width:460px;margin:auto;padding:12px 16px 90px}
@@ -19,7 +19,14 @@ input{width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
 .pay .on{background:var(--who);color:var(--on);border-color:var(--who);font-weight:700}
 #cats{display:flex;flex-wrap:wrap;gap:8px}#cats button{flex:1 0 17%}#cats .on{border:2px solid var(--ink);font-weight:700}
 #save,.go{width:100%;background:var(--who,var(--ink));color:var(--on,var(--bg));border:0;font-weight:700;padding:14px}
-.go{color:var(--bg)}
+.go{background:var(--ink);color:var(--bg);margin-top:10px}
+select{width:100%;min-height:46px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+summary{font-weight:700;padding:4px 0}
+dialog{width:min(92vw,430px);max-height:75vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0008}
+#dhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:700}
+#dbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px 10px;min-height:0}
+.icon{font-size:18px;padding:4px 10px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px}nav .on{color:var(--ink);font-weight:700}
 section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -38,7 +45,7 @@ h2{margin:0;font-size:17px;display:flex;justify-content:space-between}
 <div id="entry">
 <input id="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="金額">
 <div class="row pay"><button data-p="big">大蓬付</button><button data-p="small">小蓬付</button></div>
-<div id="cats"></div>
+<select id="cat" aria-label="類別"></select>
 <div class="row"><input id="date" type="date" aria-label="日期"></div>
 <div class="row"><input id="note" placeholder="備註（可不填）"></div>
 <button id="save" disabled>連線中…</button>
@@ -46,30 +53,34 @@ h2{margin:0;font-size:17px;display:flex;justify-content:space-between}
 </div>
 <div id="msg" role="status"></div>
 <div id="list" hidden></div>
+<dialog id="dlg"><div id="dhead"><span id="dtitle"></span><button id="dclose" aria-label="關閉">✕</button></div><div id="dbody"></div></dialog>
 </main>
 <div class="row" style="max-width:460px;margin:-70px auto 90px;padding:0 16px"><button id="csv">匯出 CSV</button><button id="out">登出</button></div>
-<nav><button data-t="entry" class="on">記帳</button><button data-t="open">未結清</button><button data-t="done">歷史</button></nav>
+<nav><button data-t="entry" class="on">記帳</button><button data-t="open">記錄</button><button data-t="done">歷史</button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-const CATS=['食','衣','住','行','育','樂','其他'],NAME={big:'大蓬',small:'小蓬'};
+const CATS=['吃ㄉ','喝的','肚比','生活','繳費','治裝','娛樂'],NAME={big:'大蓬',small:'小蓬'};
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
-let db,items=[],tab='entry',payer='big',cat='食',editing=null,confirmKey='',queue=Promise.resolve();
+let db,items=[],tab='entry',payer='big',cat=CATS[0],openKey='',recentOpen=false,editing=null,confirmKey='',queue=Promise.resolve();
 try{payer=localStorage.getItem('payer')==='small'?'small':'big'}catch(e){}
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const money=n=>'$'+(Math.round(n*100)/100).toLocaleString();
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function paint(){
  document.documentElement.style.setProperty('--who',`var(--${payer})`);
+ document.documentElement.style.setProperty('--on',`var(--${payer}on)`);
  all('.pay button').forEach(b=>b.classList.toggle('on',b.dataset.p===payer));
- all('#cats button').forEach(b=>b.classList.toggle('on',b.textContent===cat));
+ if(![...$('#cat').options].some(o=>o.value===cat))$('#cat').append(el('option',cat));
+ $('#cat').value=cat;
  $('#cancel').hidden=!editing;
  if(db)$('#save').textContent=editing?'儲存修改':'記下這筆';
 }
-CATS.forEach(c=>{const b=el('button',c);b.onclick=()=>{cat=c;paint()};$('#cats').append(b)});
+CATS.forEach(c=>$('#cat').append(el('option',c)));
+$('#cat').onchange=()=>{cat=$('#cat').value};
 all('.pay button').forEach(b=>b.onclick=()=>{payer=b.dataset.p;try{localStorage.setItem('payer',payer)}catch(e){}paint()});
-function reset(){editing=null;$('#amt').value='';$('#note').value='';$('#date').value=today();paint()}
+function reset(){editing=null;cat=CATS[0];$('#amt').value='';$('#note').value='';$('#date').value=today();paint()}
 $('#cancel').onclick=reset;
 function write(patch){
  $('#msg').textContent=online?'同步中…':'目前離線，連上網路前請不要關閉頁面';
@@ -86,41 +97,50 @@ function twice(btn,key,fn){
  if(confirmKey===key)btn.textContent='再按一次確認';
  btn.onclick=()=>{if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
 }
+function row(x,done){
+ const r=el('div',null,'item'),t=el('div',`${x.cat}　${x.note||''}`);
+ const who=el('small',`${x.date.slice(5)}　${NAME[x.payer]}付`);who.style.color=`var(--${x.payer==='small'?'small':'big'}t)`;t.append(who);
+ r.append(t,el('b',money(x.amt)));
+ if(!done){
+  const e=el('button','改');e.onclick=()=>{$('#dlg').close();openKey='';editing=x;tab='entry';payer=x.payer;cat=x.cat;$('#amt').value=x.amt;$('#note').value=x.note;$('#date').value=x.date;navPaint();paint();render();scrollTo(0,0)};
+  const d=el('button','刪');twice(d,x.id,()=>write({[x.id]:null}).catch(()=>{}));
+  r.append(e,d);
+ }
+ return r;
+}
 function render(){
- $('#entry').hidden=tab!=='entry';const L=$('#list');L.hidden=false;L.textContent='';
+ $('#entry').hidden=tab!=='entry';const L=$('#list'),D=$('#dbody'),top=D.scrollTop;L.hidden=false;L.textContent='';D.textContent='';
  const done=tab==='done';
- let rows=items.filter(x=>tab==='entry'||!!x.s===done).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
- if(tab==='entry')rows=rows.filter(x=>!x.s).slice(0,5);
+ const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ if(tab==='entry'){
+  const d=el('details');d.open=recentOpen;d.ontoggle=()=>{if(d.isConnected)recentOpen=d.open};d.append(el('summary','最近記錄'));
+  const recent=sorted.filter(x=>!x.s).slice(0,5);
+  recent.forEach(x=>d.append(row(x,false)));
+  if(!recent.length)d.append(el('p',ready?'目前沒有未結清的帳':'讀取中…','mute'));
+  const sec=el('section');sec.append(d);L.append(sec);return;
+ }
+ const rows=sorted.filter(x=>!!x.s===done),groups={};
+ rows.forEach(x=>(groups[x.date.slice(0,7)]??=[]).push(x));
+ if(openKey&&!groups[openKey]){openKey='';$('#dlg').close()}
  if(!rows.length){L.append(el('p',!ready?'讀取中…':done?'還沒有結清的記錄':'目前沒有未結清的帳','mute'));return}
- const groups={};rows.forEach(x=>(groups[tab==='entry'?'最近記錄':x.date.slice(0,7)]??=[]).push(x));
  for(const [m,list] of Object.entries(groups)){
-  const sec=el('section'),h=el('h2');sec.append(h);h.append(el('span',m));
-  if(tab!=='entry'){
-   const sum={big:0,small:0};list.forEach(x=>sum[x.payer]+=x.amt);
-   h.append(el('span','總支出 '+money(sum.big+sum.small)));
-   const d=(sum.big-sum.small)/2;
-   sec.append(el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
-    el('span',`大蓬付 ${money(sum.big)}，小蓬付 ${money(sum.small)}`,'mute'));
-   const b=el('button',done?'改回未結清':'結清這個月','go');
-   twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})});
-   sec.append(b);
-  }
-  list.forEach(x=>{
-   const r=el('div',null,'item'),t=el('div',`${x.cat}　${x.note||''}`);
-   const who=el('small',`${x.date.slice(5)}　${NAME[x.payer]}付`);who.style.color=`var(--${x.payer==='small'?'small':'big'})`;t.append(who);
-   r.append(t,el('b',money(x.amt)));
-   if(!done){
-    const e=el('button','改');e.onclick=()=>{editing=x;tab='entry';payer=x.payer;cat=x.cat;$('#amt').value=x.amt;$('#note').value=x.note;$('#date').value=x.date;navPaint();paint();render();scrollTo(0,0)};
-    const d=el('button','刪');twice(d,x.id,()=>write({[x.id]:null}).catch(()=>{}));
-    r.append(e,d);
-   }
-   sec.append(r);
-  });
-  L.append(sec);
+  const sec=el('section'),h=el('h2');sec.append(h);
+  const icon=el('button','📋','icon');icon.setAttribute('aria-label',m+' 明細');
+  icon.onclick=()=>{openKey=m;render();$('#dlg').showModal();D.scrollTop=0};
+  const sum={big:0,small:0};list.forEach(x=>sum[x.payer]+=x.amt);
+  h.append(el('span',m),icon);
+  const d=(sum.big-sum.small)/2;
+  sec.append(el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
+   el('span',`總支出 ${money(sum.big+sum.small)}`,'mute'),
+   el('span',`大蓬付 ${money(sum.big)}，小蓬付 ${money(sum.small)}`,'mute'));
+  const b=el('button',done?'改回未結清':'結清這個月','go');
+  twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})});
+  sec.append(b);L.append(sec);
+  if(openKey===m){$('#dtitle').textContent=m+' 明細';list.forEach(x=>D.append(row(x,done)));D.scrollTop=top}
  }
 }
 function navPaint(){all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-all('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;confirmKey='';navPaint();render()});
+all('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;openKey='';confirmKey='';navPaint();render()});
 reset();
 firebase.initializeApp({
  apiKey:"AIzaSyB_-DQXbe7S9-ZaFkMg3F0q1Xqno4NUk_w",authDomain:"puzi-1a899.firebaseapp.com",
@@ -132,7 +152,7 @@ let online=false,ready=false;
 db.ref('.info/connected').on('value',s=>online=s.val()===true);
 function show(user){
  $('#login').hidden=!!user;$('nav').hidden=!user;$('#csv').parentNode.hidden=!user;
- if(!user){$('#entry').hidden=true;$('#list').hidden=true}
+ if(!user){$('#dlg').close();$('#entry').hidden=true;$('#list').hidden=true}
 }
 auth.onAuthStateChanged(user=>{
  db.ref('expenses').off();items=[];ready=false;$('#save').disabled=true;$('#msg').textContent='';show(user);
@@ -145,6 +165,8 @@ auth.onAuthStateChanged(user=>{
 });
 $('#signin').onclick=()=>auth.signInWithEmailAndPassword($('#email').value.trim(),$('#pw').value)
  .then(()=>{$('#pw').value=''},()=>{$('#msg').textContent='登入失敗，請檢查 Email、密碼和網路'});
+$('#dclose').onclick=()=>$('#dlg').close();
+$('#dlg').onclose=()=>{openKey=''};
 $('#out').onclick=()=>auth.signOut();
 $('#csv').onclick=()=>{
  const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
