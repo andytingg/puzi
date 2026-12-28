@@ -58,6 +58,15 @@ main>*{flex-shrink:0}main.center #entry{margin-top:auto}main.center #list{margin
 #sug{display:flex;gap:8px;flex-wrap:wrap}#sug button{padding:6px 12px}
 .side .icon,.go.mini{width:50px;height:50px;padding:0;margin:0}
 .go.mini{white-space:pre-line;line-height:1.25;font-size:13px}
+*{outline:none!important;-webkit-tap-highlight-color:transparent}
+main{cursor:pointer}
+#save{font-size:20px}
+dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);margin:0;height:fit-content}
+main.center #list{height:28dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.notebox{position:relative}
+#sug{position:absolute;top:100%;left:0;right:0;z-index:10;margin-top:-6px;padding:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px #0004}
+#sug:empty{display:none}
+#eform .row>*{flex:1 1 0}
 </style>
 </head>
 <body>
@@ -70,16 +79,13 @@ main>*{flex-shrink:0}main.center #entry{margin-top:auto}main.center #list{margin
 <input id="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="金額">
 <div class="row pay"><button data-p="big">大蓬付</button><button data-p="small">小蓬付</button></div>
 <div class="row when"><select id="cat" aria-label="類別"></select><input id="date" type="date" aria-label="日期"></div>
-<div class="row"><input id="note" placeholder="備註" autocomplete="off"></div>
-<div id="sug"></div>
+<div class="notebox"><div class="row"><input id="note" placeholder="備註" autocomplete="off"></div><div id="sug"></div></div>
 <button id="save" disabled>連線中…</button>
 </div>
 <div id="list" hidden></div>
 <dialog id="edit"><div id="dhead"><span>修改記錄</span><button id="eclose" aria-label="關閉">✕</button></div><form id="eform">
-<div class="row"><input id="eamt" type="number" inputmode="decimal" step="any" aria-label="金額" required></div>
-<div class="row"><select id="epayer" aria-label="誰付的"><option value="big">大蓬付</option><option value="small">小蓬付</option></select></div>
-<div class="row"><select id="ecat" aria-label="類別"></select></div>
-<div class="row"><input id="edate" type="date" aria-label="日期" required></div>
+<div class="row"><input id="eamt" type="number" inputmode="decimal" step="any" aria-label="金額" required><select id="epayer" aria-label="誰付的"><option value="big">大蓬付</option><option value="small">小蓬付</option></select></div>
+<div class="row"><select id="ecat" aria-label="類別"></select><input id="edate" type="date" aria-label="日期" required></div>
 <div class="row"><input id="enote" placeholder="備註"></div>
 <button class="go">儲存修改</button></form></dialog>
 <dialog id="dlg"><div id="dhead"><span id="dtitle"></span><button id="dclose" aria-label="關閉">✕</button></div><div id="dbody"></div></dialog>
@@ -122,7 +128,7 @@ function jump(){
   const dx=u*(x1-x0)+t*(x2-x1),dy=u*(y1-y0)+t*(y2-y1);
   let deg=Math.atan2(dy,dx)*180/Math.PI,flip=dx>0;if(!flip)deg-=180;
   if(last!==null){while(deg-last>180)deg-=360;while(deg-last<-180)deg+=360}last=deg;
-  const size=(1+.5*Math.sin(Math.PI*t))*(t>.85?(1-t)/.15:1);
+  const size=(1+1.6*Math.sin(Math.PI*t))*(t>.85?(1-t)/.15:1);
   return {transform:`translate(${x}px,${y}px) rotate(${deg+spin*t}deg) scale(${flip?-size:size},${size})`};
  });
  const f=el('span','🐬','fly');document.body.append(f);from.style.visibility='hidden';
@@ -138,6 +144,10 @@ function suggest(){
  });
 }
 $('#note').oninput=suggest;
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.notebox'))$('#sug').textContent='';
+ if(confirmKey){confirmKey='';render()}
+});
 $('#save').onclick=()=>{
  const amt=Math.round(parseFloat($('#amt').value)*100)/100,date=$('#date').value||today();
  if(!(amt>0)){$('#msg').textContent='請先輸入金額';$('#amt').focus();return}
@@ -147,7 +157,7 @@ $('#save').onclick=()=>{
 };
 function twice(btn,key,fn,ask='再按一次'){
  if(confirmKey===key)btn.textContent=ask;
- btn.onclick=()=>{if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
+ btn.onclick=e=>{e.stopPropagation();if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
 }
 function openEdit(x){
  editing=x.id;const c=$('#ecat');c.textContent='';
@@ -175,7 +185,7 @@ function row(x,done){
  return r;
 }
 function render(){
- $('#entry').hidden=tab!=='entry';$('main').classList.toggle('center',tab==='entry');const L=$('#list'),D=$('#dbody'),top=D.scrollTop;L.hidden=false;L.textContent='';D.textContent='';
+ $('#entry').hidden=tab!=='entry';$('main').classList.toggle('center',tab==='entry');const L=$('#list'),D=$('#dbody'),top=D.scrollTop,ltop=L.scrollTop;L.hidden=false;L.textContent='';D.textContent='';
  const done=tab==='done';
  const sorted=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
  if(tab==='entry'){
@@ -183,7 +193,7 @@ function render(){
   const recent=sorted.filter(x=>!x.s).slice(0,5);
   recent.forEach(x=>d.append(row(x,false)));
   if(!recent.length)d.append(el('p',ready?'目前沒有未結清的帳':'讀取中…','mute'));
-  const sec=el('section',null,'recent');sec.append(d);L.append(sec);return;
+  const sec=el('section',null,'recent');sec.append(d);L.append(sec);L.scrollTop=ltop;return;
  }
  const rows=sorted.filter(x=>!!x.s===done),groups={};
  rows.forEach(x=>(groups[x.date.slice(0,7)]??=[]).push(x));
@@ -205,7 +215,7 @@ function render(){
  }
 }
 function navPaint(){all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
-all('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;openKey='';confirmKey='';navPaint();render()});
+all('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$('#list').scrollTop=0;openKey='';confirmKey='';navPaint();render()});
 reset();
 firebase.initializeApp({
  apiKey:"AIzaSyB_-DQXbe7S9-ZaFkMg3F0q1Xqno4NUk_w",authDomain:"puzi-1a899.firebaseapp.com",
