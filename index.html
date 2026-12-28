@@ -6,13 +6,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>大蓬小蓬記帳</title>
 <style>
-:root{--bg:#eef2f4;--card:#fff;--ink:#17252f;--mute:#617481;--line:#d5dee3;--big:#f5a81c;--small:#a35bc2;--bigt:#8f5a00;--smallt:#8a3ea8;--bigon:#2b1c00;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#ffb938;--small:#cf94ea;--bigt:#ffc65c;--smallt:#d7a5ee;--bigon:#2b1c00;--smallon:#24102d;--on:#10191f;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#ffb938;--small:#cf94ea;--bigt:#ffc65c;--smallt:#d7a5ee;--bigon:#2b1c00;--smallon:#24102d;--on:#10191f;color-scheme:dark}
+:root{--bg:#eff2f3;--card:#fff;--ink:#19252d;--mute:#64737e;--line:#d6dee2;--big:#dfa232;--small:#9f65b8;--bigt:#81560e;--smallt:#85499d;--bigon:#271b04;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#ebb34c;--small:#cc9de1;--bigt:#efc16c;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#ebb34c;--small:#cc9de1;--bigt:#efc16c;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC",sans-serif}
 main{max-width:460px;margin:auto;padding:12px 16px 90px}
-button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;min-width:0}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:0;background:var(--card);padding:10px;min-width:0}
 input{width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
 .row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}
 #amt{font-size:52px;font-weight:700;text-align:center;border:0;border-bottom:4px solid var(--who);border-radius:0;background:none;font-variant-numeric:tabular-nums}
@@ -20,16 +20,16 @@ input{width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
 #cats{display:flex;flex-wrap:wrap;gap:8px}#cats button{flex:1 0 17%}#cats .on{border:2px solid var(--ink);font-weight:700}
 #save,.go{width:100%;background:var(--who,var(--ink));color:var(--on,var(--bg));border:0;font-weight:700;padding:14px}
 .go{background:var(--ink);color:var(--bg);margin-top:10px}
-select{width:100%;min-height:46px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+select{width:100%;min-height:46px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:0;padding:10px}
 summary{font-weight:700;padding:4px 0}
-dialog{width:min(92vw,430px);max-height:75vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);overflow:hidden}
+dialog{width:min(92vw,430px);max-height:75vh;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0008}
 #dhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:700}
 #dbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 14px 10px;min-height:0}
 .icon{font-size:18px;padding:4px 10px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px}nav .on{color:var(--ink);font-weight:700}
-section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
+section{background:var(--card);border-radius:0;padding:14px;margin-bottom:14px}
 h2{margin:0;font-size:17px;display:flex;justify-content:space-between}
 .owe{font-size:22px;font-weight:700;margin:8px 0}
 .item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
@@ -38,14 +38,25 @@ h2{margin:0;font-size:17px;display:flex;justify-content:space-between}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
 #msg{color:var(--mute);font-size:13px}
 #menu{position:relative;margin-left:auto}#menu summary{list-style:none;font-size:24px;padding:2px 8px}#menu summary::-webkit-details-marker{display:none}
-#menu div{position:absolute;right:0;z-index:5;display:grid;gap:6px;width:150px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px #0004}
+#menu div{position:absolute;right:0;z-index:5;display:grid;gap:6px;width:150px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:0;box-shadow:0 6px 20px #0004}
 #edit form{padding:0 14px 14px;overflow-y:auto}#edit .row{margin:10px 0}
 [hidden]{display:none!important}
+nav{position:static;display:flex;background:none;border:0;border-bottom:1px solid var(--line);padding:0;margin:4px 0 12px}
+nav button{border-bottom:3px solid transparent;padding:10px}nav .on{border-bottom-color:var(--ink)}
+main{padding-bottom:24px}
+#save,.go,.item button{border-radius:10px}
+.pay{gap:0;border:1px solid var(--line)}.pay button{border:0;border-radius:0}.pay button+button{border-left:1px solid var(--line)}
+section.recent{background:var(--bg);border:1px solid var(--line);border-radius:0;margin-top:18px;padding:8px 14px}
+.month{display:flex;justify-content:space-between;gap:10px}.month>.info{flex:1;min-width:0}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.go.mini{width:auto;margin:0;padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
 <main>
 <header><div id="msg" role="status"></div><details id="menu" hidden><summary aria-label="選單">☰</summary><div><button id="csv">匯出 CSV</button><button id="out">登出</button></div></details></header>
+<nav><button data-t="entry" class="on">記帳</button><button data-t="open">記錄</button><button data-t="done">歷史</button></nav>
+
 <div id="login" hidden><section><input id="email" type="email" placeholder="Email" autocomplete="username"><div class="row"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"></div><button id="signin" class="go">登入</button></section></div>
 <div id="entry">
 <input id="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="金額">
@@ -65,7 +76,6 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;mi
 <button class="go">儲存修改</button></form></dialog>
 <dialog id="dlg"><div id="dhead"><span id="dtitle"></span><button id="dclose" aria-label="關閉">✕</button></div><div id="dbody"></div></dialog>
 </main>
-<nav><button data-t="entry" class="on">記帳</button><button data-t="open">記錄</button><button data-t="done">歷史</button></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -138,25 +148,24 @@ function render(){
   const recent=sorted.filter(x=>!x.s).slice(0,5);
   recent.forEach(x=>d.append(row(x,false)));
   if(!recent.length)d.append(el('p',ready?'目前沒有未結清的帳':'讀取中…','mute'));
-  const sec=el('section');sec.append(d);L.append(sec);return;
+  const sec=el('section',null,'recent');sec.append(d);L.append(sec);return;
  }
  const rows=sorted.filter(x=>!!x.s===done),groups={};
  rows.forEach(x=>(groups[x.date.slice(0,7)]??=[]).push(x));
  if(openKey&&!groups[openKey]){openKey='';$('#dlg').close()}
  if(!rows.length){L.append(el('p',!ready?'讀取中…':done?'還沒有結清的記錄':'目前沒有未結清的帳','mute'));return}
  for(const [m,list] of Object.entries(groups)){
-  const sec=el('section'),h=el('h2');sec.append(h);
+  const sec=el('section',null,'month'),info=el('div',null,'info'),side=el('div',null,'side');
   const icon=el('button','📋','icon');icon.setAttribute('aria-label',m+' 明細');
   icon.onclick=()=>{openKey=m;render();$('#dlg').showModal();D.scrollTop=0};
   const sum={big:0,small:0};list.forEach(x=>sum[x.payer]+=x.amt);
-  h.append(el('span',m),icon);
   const d=(sum.big-sum.small)/2;
-  sec.append(el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
+  info.append(el('h2',m),el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
    el('span',`總支出 ${money(sum.big+sum.small)}`,'mute'),
    el('span',`大蓬付 ${money(sum.big)}，小蓬付 ${money(sum.small)}`,'mute'));
-  const b=el('button',done?'改回未結清':'結清這個月','go');
+  const b=el('button',done?'改回未結清':'結清','go mini');
   twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})});
-  sec.append(b);L.append(sec);
+  side.append(icon,b);sec.append(info,side);L.append(sec);
   if(openKey===m){$('#dtitle').textContent=m+' 明細';list.forEach(x=>D.append(row(x,done)));D.scrollTop=top}
  }
 }
