@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>大蓬小蓬記帳</title>
+<style>
+:root{--bg:#eef2f4;--card:#fff;--ink:#17252f;--mute:#617481;--line:#d5dee3;--big:#1f6f8b;--small:#b4497a;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#6cc3de;--small:#ee8fb8;--on:#10191f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10191f;--card:#1a262e;--ink:#e6eef2;--mute:#93a5b0;--line:#2e3e48;--big:#6cc3de;--small:#ee8fb8;--on:#10191f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC",sans-serif}
+main{max-width:460px;margin:auto;padding:12px 16px 90px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px;min-width:0}
+input{width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
+.row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}
+#amt{font-size:52px;font-weight:700;text-align:center;border:0;border-bottom:4px solid var(--who);border-radius:0;background:none;font-variant-numeric:tabular-nums}
+.pay .on{background:var(--who);color:var(--on);border-color:var(--who);font-weight:700}
+#cats{display:flex;flex-wrap:wrap;gap:8px}#cats button{flex:1 0 17%}#cats .on{border:2px solid var(--ink);font-weight:700}
+#save,.go{width:100%;background:var(--who,var(--ink));color:var(--on,var(--bg));border:0;font-weight:700;padding:14px}
+.go{color:var(--bg)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:14px}nav .on{color:var(--ink);font-weight:700}
+section{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{margin:0;font-size:17px;display:flex;justify-content:space-between}
+.owe{font-size:22px;font-weight:700;margin:8px 0}
+.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.item div{flex:1;overflow-wrap:anywhere}.item small,.mute{color:var(--mute);display:block;font-size:13px}
+.item button{padding:4px 8px;font-size:13px}
+#msg{min-height:24px;text-align:center;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="login" hidden><section><input id="email" type="email" placeholder="Email" autocomplete="username"><div class="row"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"></div><button id="signin" class="go">登入</button></section></div>
+<div id="entry">
+<input id="amt" type="number" inputmode="decimal" step="any" min="0" placeholder="0" aria-label="金額">
+<div class="row pay"><button data-p="big">大蓬付</button><button data-p="small">小蓬付</button></div>
+<div id="cats"></div>
+<div class="row"><input id="date" type="date" aria-label="日期"></div>
+<div class="row"><input id="note" placeholder="備註（可不填）"></div>
+<button id="save" disabled>連線中…</button>
+<div class="row"><button id="cancel" hidden>取消修改</button></div>
+</div>
+<div id="msg" role="status"></div>
+<div id="list" hidden></div>
+</main>
+<div class="row" style="max-width:460px;margin:-70px auto 90px;padding:0 16px"><button id="csv">匯出 CSV</button><button id="out">登出</button></div>
+<nav><button data-t="entry" class="on">記帳</button><button data-t="open">未結清</button><button data-t="done">歷史</button></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const CATS=['食','衣','住','行','育','樂','其他'],NAME={big:'大蓬',small:'小蓬'};
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+let db,items=[],tab='entry',payer='big',cat='食',editing=null,confirmKey='',queue=Promise.resolve();
+try{payer=localStorage.getItem('payer')==='small'?'small':'big'}catch(e){}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const money=n=>'$'+(Math.round(n*100)/100).toLocaleString();
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function paint(){
+ document.documentElement.style.setProperty('--who',`var(--${payer})`);
+ all('.pay button').forEach(b=>b.classList.toggle('on',b.dataset.p===payer));
+ all('#cats button').forEach(b=>b.classList.toggle('on',b.textContent===cat));
+ $('#cancel').hidden=!editing;
+ if(db)$('#save').textContent=editing?'儲存修改':'記下這筆';
+}
+CATS.forEach(c=>{const b=el('button',c);b.onclick=()=>{cat=c;paint()};$('#cats').append(b)});
+all('.pay button').forEach(b=>b.onclick=()=>{payer=b.dataset.p;try{localStorage.setItem('payer',payer)}catch(e){}paint()});
+function reset(){editing=null;$('#amt').value='';$('#note').value='';$('#date').value=today();paint()}
+$('#cancel').onclick=reset;
+function write(patch){
+ $('#msg').textContent=online?'同步中…':'目前離線，連上網路前請不要關閉頁面';
+ return db.ref('expenses').update(patch).then(()=>{$('#msg').textContent='已同步'},e=>{$('#msg').textContent='沒有存成功，請確認網路與資料庫規則';throw e});
+}
+$('#save').onclick=()=>{
+ const amt=Math.round(parseFloat($('#amt').value)*100)/100,date=$('#date').value||today();
+ if(!(amt>0)){$('#msg').textContent='請先輸入金額';$('#amt').focus();return}
+ const old=editing,id=old?old.id:db.ref('expenses').push().key;
+ const rec={date,payer,cat,amt,note:$('#note').value.trim(),s:old?old.s||0:0};
+ reset();write({[id]:rec}).catch(()=>{});
+};
+function twice(btn,key,fn){
+ if(confirmKey===key)btn.textContent='再按一次確認';
+ btn.onclick=()=>{if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
+}
+function render(){
+ $('#entry').hidden=tab!=='entry';const L=$('#list');L.hidden=false;L.textContent='';
+ const done=tab==='done';
+ let rows=items.filter(x=>tab==='entry'||!!x.s===done).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ if(tab==='entry')rows=rows.filter(x=>!x.s).slice(0,5);
+ if(!rows.length){L.append(el('p',!ready?'讀取中…':done?'還沒有結清的記錄':'目前沒有未結清的帳','mute'));return}
+ const groups={};rows.forEach(x=>(groups[tab==='entry'?'最近記錄':x.date.slice(0,7)]??=[]).push(x));
+ for(const [m,list] of Object.entries(groups)){
+  const sec=el('section'),h=el('h2');sec.append(h);h.append(el('span',m));
+  if(tab!=='entry'){
+   const sum={big:0,small:0};list.forEach(x=>sum[x.payer]+=x.amt);
+   h.append(el('span','總支出 '+money(sum.big+sum.small)));
+   const d=(sum.big-sum.small)/2;
+   sec.append(el('div',Math.abs(d)<.005?'兩人打平':`${d>0?'小蓬':'大蓬'}要給${d>0?'大蓬':'小蓬'} ${money(Math.abs(d))}`,'owe'),
+    el('span',`大蓬付 ${money(sum.big)}，小蓬付 ${money(sum.small)}`,'mute'));
+   const b=el('button',done?'改回未結清':'結清這個月','go');
+   twice(b,tab+m,()=>{const p={};list.forEach(x=>p[x.id+'/s']=done?0:Date.now());write(p).catch(()=>{})});
+   sec.append(b);
+  }
+  list.forEach(x=>{
+   const r=el('div',null,'item'),t=el('div',`${x.cat}　${x.note||''}`);
+   const who=el('small',`${x.date.slice(5)}　${NAME[x.payer]}付`);who.style.color=`var(--${x.payer==='small'?'small':'big'})`;t.append(who);
+   r.append(t,el('b',money(x.amt)));
+   if(!done){
+    const e=el('button','改');e.onclick=()=>{editing=x;tab='entry';payer=x.payer;cat=x.cat;$('#amt').value=x.amt;$('#note').value=x.note;$('#date').value=x.date;navPaint();paint();render();scrollTo(0,0)};
+    const d=el('button','刪');twice(d,x.id,()=>write({[x.id]:null}).catch(()=>{}));
+    r.append(e,d);
+   }
+   sec.append(r);
+  });
+  L.append(sec);
+ }
+}
+function navPaint(){all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+all('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;confirmKey='';navPaint();render()});
+reset();
+firebase.initializeApp({
+ apiKey:"AIzaSyB_-DQXbe7S9-ZaFkMg3F0q1Xqno4NUk_w",authDomain:"puzi-1a899.firebaseapp.com",
+ databaseURL:"https://puzi-1a899-default-rtdb.firebaseio.com",projectId:"puzi-1a899",
+ appId:"1:651631124905:web:c3c4e942fff4ce6a1b64b8"
+});
+const auth=firebase.auth();db=firebase.database();
+let online=false,ready=false;
+db.ref('.info/connected').on('value',s=>online=s.val()===true);
+function show(user){
+ $('#login').hidden=!!user;$('nav').hidden=!user;$('#csv').parentNode.hidden=!user;
+ if(!user){$('#entry').hidden=true;$('#list').hidden=true}
+}
+auth.onAuthStateChanged(user=>{
+ db.ref('expenses').off();items=[];ready=false;$('#save').disabled=true;$('#msg').textContent='';show(user);
+ if(!user)return;
+ render();
+ db.ref('expenses').on('value',snap=>{
+  items=Object.entries(snap.val()||{}).map(([id,v])=>({note:'',...v,id}));
+  ready=true;$('#save').disabled=false;paint();render();
+ },()=>{$('#msg').textContent='這個帳號沒有權限，請檢查資料庫規則'});
+});
+$('#signin').onclick=()=>auth.signInWithEmailAndPassword($('#email').value.trim(),$('#pw').value)
+ .then(()=>{$('#pw').value=''},()=>{$('#msg').textContent='登入失敗，請檢查 Email、密碼和網路'});
+$('#out').onclick=()=>auth.signOut();
+$('#csv').onclick=()=>{
+ const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['日期','誰付','分類','金額','備註','狀態'],...items.map(x=>[x.date,NAME[x.payer],x.cat,x.amt,x.note,x.s?'已結清':'未結清'])];
+ const a=el('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+ a.download='記帳-'+today()+'.csv';a.click();
+};
+</script>
+</body>
+</html>
