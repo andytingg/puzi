@@ -73,6 +73,8 @@ main.center #list{height:28dvh;overflow-y:auto;overscroll-behavior:contain;-webk
 .hint{position:absolute;left:calc(50% + 42px);top:34px;display:flex;align-items:flex-end;gap:2px;font:22px 'Iansui','LXGW WenKai TC',cursive;white-space:nowrap;transform:rotate(-6deg)}
 .hint svg{width:36px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
 .go.ask,.item button.ask{border:2.5px solid #d4603a}
+.hint{align-items:flex-start;line-height:22px}.hint svg{margin:5px 0 0}
+.ray{position:fixed;z-index:19;width:14px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--who);transform-origin:0 50%;pointer-events:none}
 </style>
 </head>
 <body>
@@ -140,8 +142,17 @@ function jump(){
  });
  const f=el('span','🐬','fly');document.body.append(f);from.style.visibility='hidden';
  f.animate(frames,{duration:R(750,1100),easing:'cubic-bezier(.35,.1,.65,.9)',fill:'forwards'}).onfinish=()=>{
-  f.remove();from.style.visibility='';to.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],250);
+  f.remove();from.style.visibility='';pop(from);to.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],250);
  };
+}
+function pop(d){
+ d.animate([{transform:'scale(0)'},{transform:'scale(1.35) rotate(-12deg)',offset:.55},{transform:'scale(.9) rotate(6deg)',offset:.78},{transform:'scale(1)'}],{duration:550,easing:'ease-out'});
+ const r=d.getBoundingClientRect();if(!r.width)return;
+ for(let i=0;i<10;i++){
+  const l=el('i',null,'ray');l.style.left=r.left+r.width/2+'px';l.style.top=r.top+r.height/2+'px';document.body.append(l);
+  const at=n=>`rotate(${i*36}deg) translateX(${n}px)`;
+  l.animate([{transform:at(8)+' scaleX(.2)',opacity:1},{transform:at(40)+' scaleX(1)',opacity:1,offset:.5},{transform:at(62)+' scaleX(.1)',opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'}).onfinish=()=>l.remove();
+ }
 }
 function suggest(){
  const q=$('#note').value.trim(),box=$('#sug'),count={};box.textContent='';if(!q)return;
