@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" id="touchicon">
+<script>
+(()=>{
+ const big=document.createElement('canvas');big.width=big.height=400;
+ const g=big.getContext('2d');g.font='300px "Apple Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🌠',200,200);
+ const p=g.getImageData(0,0,400,400).data;let x0=400,y0=400,x1=0,y1=0;
+ for(let y=0;y<400;y++)for(let x=0;x<400;x++)if(p[(y*400+x)*4+3]>200){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ if(x1<=x0)return;
+ const w=x1-x0,h=y1-y0,c=document.createElement('canvas');c.width=c.height=180;
+ const o=c.getContext('2d');o.fillStyle='#1b2450';o.fillRect(0,0,180,180);
+ o.drawImage(big,x0+w*.03,y0+h*.03,w*.94,h*.94,0,0,180,180);
+ document.getElementById('touchicon').href=c.toDataURL('image/png');
+})();
+</script>
 <title>大蓬小蓬記帳</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
 <style>
