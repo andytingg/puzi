@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>大蓬小蓬記帳</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
 <style>
 :root{--bg:#eff2f3;--card:#fff;--ink:#19252d;--mute:#64737e;--line:#d6dee2;--big:#ce9d43;--small:#9f65b8;--bigt:#76531a;--smallt:#85499d;--bigon:#271b04;--smallon:#fff;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12191e;--card:#1c262c;--ink:#e7eef1;--mute:#96a4ad;--line:#313d45;--big:#dbae5c;--small:#cc9de1;--bigt:#e2bd79;--smallt:#d4ace7;--bigon:#271b04;--smallon:#23132a;--on:#12191e;color-scheme:dark}}
@@ -67,6 +68,11 @@ main.center #list{height:28dvh;overflow-y:auto;overscroll-behavior:contain;-webk
 #sug{position:absolute;top:100%;left:0;right:0;z-index:10;margin-top:-6px;padding:10px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px #0004}
 #sug:empty{display:none}
 #eform .row>*{flex:1 1 0}
+#save{background:none;color:var(--ink);letter-spacing:0;text-indent:0;position:relative;min-height:96px;padding:4px}
+#dolphin{font-size:68px;line-height:1.2}.fly{font-size:44px}
+.hint{position:absolute;left:calc(50% + 42px);top:34px;display:flex;align-items:flex-end;gap:2px;font:22px 'Iansui','LXGW WenKai TC',cursive;white-space:nowrap;transform:rotate(-6deg)}
+.hint svg{width:36px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px}
+.go.ask,.item button.ask{border:2.5px solid #d4603a}
 </style>
 </head>
 <body>
@@ -107,7 +113,8 @@ function paint(){
  all('.pay button').forEach(b=>b.classList.toggle('on',b.dataset.p===payer));
  if(![...$('#cat').options].some(o=>o.value===cat))$('#cat').append(el('option',cat));
  $('#cat').value=cat;
- if(db&&!$('#dolphin')){const f=el('span','🐬');f.id='dolphin';$('#save').textContent='記帳  ';$('#save').append(f)}
+ if(db&&!$('#dolphin')){const f=el('span','🐬');f.id='dolphin';$('#save').textContent='';const h=el('span',null,'hint');
+ h.innerHTML='<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M38 6C29 2 15 6 5 15M5 15l2-8M5 15l9 2"/></svg><span>記 帳</span>';$('#save').append(f,h)}
 }
 CATS.forEach(c=>$('#cat').append(el('option',c)));
 $('#cat').onchange=()=>{cat=$('#cat').value};
@@ -120,7 +127,7 @@ function write(patch){
 function jump(){
  const from=$('#dolphin'),to=$('nav [data-t=open]');if(!from)return;
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),R=(min,max)=>min+Math.random()*(max-min);
- const x0=a.left,y0=a.top,x2=b.left+b.width/2-15,y2=b.top+b.height/2-15;
+ const x0=a.left+a.width/2-22,y0=a.top+a.height/2-22,x2=b.left+b.width/2-22,y2=b.top+b.height/2-22;
  const x1=R(0,innerWidth-30),y1=Math.max(0,y2-R(20,260)),spin=Math.random()<.25?(Math.random()<.5?360:-360):0;
  let last=null;
  const frames=Array.from({length:31},(_,i)=>{
@@ -156,7 +163,7 @@ $('#save').onclick=()=>{
  jump();reset();write({[id]:rec}).catch(()=>{});
 };
 function twice(btn,key,fn,ask='再按一次'){
- if(confirmKey===key)btn.textContent=ask;
+ if(confirmKey===key){btn.textContent=ask;btn.classList.add('ask')}
  btn.onclick=e=>{e.stopPropagation();if(confirmKey===key){confirmKey='';fn()}else{confirmKey=key}render()};
 }
 function openEdit(x){
